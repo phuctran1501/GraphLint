@@ -1,0 +1,84 @@
+name: "⚙️ Nhiệm vụ kỹ thuật & Tối ưu (Technical Task / Refactor / DevOps)"
+description: Trưởng nhóm giao việc cấu hình hạ tầng, refactor mã nguồn, tối ưu hiệu năng hoặc migration CSDL
+title: "chore(<module>): <nội dung công việc kỹ thuật>"
+labels: ["task", "technical"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 🔧 Phiếu Giao Nhiệm Vụ Kỹ Thuật Nội Bộ
+        Nhiệm vụ kỹ thuật nhằm củng cố chất lượng kiến trúc, tối ưu vận hành hoặc dọn dẹp nợ kỹ thuật (Tech Debt). Thành viên cần bám sát bản khế ước tác vụ tại `docs/task/task-contract-template.md`.
+
+  - type: dropdown
+    id: assigned_role
+    attributes:
+      label: Thành viên phụ trách (Assigned Role)
+      options:
+        - "DevOps & Platform Engineer"
+        - "Backend Developer"
+        - "Frontend Developer"
+        - "Fullstack Developer"
+        - "QA & Automation Tester"
+        - "Thành viên dự án hoặc cá nhân"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: task_category
+    attributes:
+      label: Phân loại nhiệm vụ (Task Category)
+      options:
+        - "Hạ tầng, CI/CD & Docker (DevOps & Platform)"
+        - "Tái cấu trúc mã nguồn (Refactor & Clean Architecture)"
+        - "Cơ sở dữ liệu & Tối ưu hóa (Database, Migration & Performance)"
+        - "Bảo mật & Kiểm soát truy cập (Security & RBAC)"
+        - "Tự động hóa kiểm thử (Test Automation & Coverage)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical_goal
+    attributes:
+      label: Mục tiêu kỹ thuật (Technical Goal)
+      description: Nêu rõ kết quả kỹ thuật cần đạt được và lý do tại sao cần thực hiện lúc này.
+      placeholder: "Ví dụ: Tích hợp Redis Cache cho danh mục sản phẩm nhằm giảm tải 70% query trực tiếp vào PostgreSQL..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical_approach
+    attributes:
+      label: Phương án triển khai & Ràng buộc (Technical Approach & Constraints)
+      description: Định hướng từ Trưởng nhóm về thư viện, design patterns và những điều cần lưu ý.
+      placeholder: |
+        - Sử dụng thư viện ioredis với connection pooling.
+        - Áp dụng Cache-Aside Pattern với cơ chế TTL 30 phút.
+        - Ràng buộc: Không làm gián đoạn các API hiện tại, xử lý graceful degradation khi Redis gặp sự cố.
+    validations:
+      required: true
+
+  - type: textarea
+    id: wbs_checklist
+    attributes:
+      label: Danh sách các bước triển khai (Step-by-step WBS)
+      value: |
+        - [ ] Bước 1: Khai báo biến môi trường và service kết nối
+        - [ ] Bước 2: Hiện thực hóa logic caching tại tầng Repository / Service
+        - [ ] Bước 3: Viết Unit / Integration Test kiểm tra cache hit và cache miss
+        - [ ] Bước 4: Kiểm tra benchmark hiệu năng trước và sau khi tối ưu
+        - [ ] Bước 5: Cập nhật tài liệu kỹ thuật tương ứng tại docs/
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification_and_dod
+    attributes:
+      label: Tiêu chuẩn nghiệm thu & Bằng chứng thực thi (DoD & Verification)
+      description: Xác định lệnh hoặc thao tác kiểm tra theo phạm vi và ghi kết quả trong Pull Request.
+      value: |
+        - [ ] Kiểm tra định dạng, kiểu dữ liệu và hồi quy nếu áp dụng.
+        - [ ] Không để lộ secret hoặc mật khẩu trong file cấu hình.
+        - [ ] Đính kèm bằng chứng thực thi thực tế (log output) vào Pull Request.
+        - Lệnh hoặc thao tác kiểm chứng cần chạy khi bàn giao
+    validations:
+      required: true
