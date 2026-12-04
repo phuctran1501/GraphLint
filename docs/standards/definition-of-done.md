@@ -28,7 +28,7 @@ Một Task hoặc Pull Request đạt **DONE** khi đáp ứng các tiêu chí n
 ---
 
 ## 4. Về Mặt Tài Liệu (Documentation)
-- [ ] Cập nhật đặc tả API tại `docs/api-spec/openapi-template.yaml` nếu có endpoint mới hoặc đổi schema.
+- [ ] Cập nhật hợp đồng IPC và sơ đồ module tại `docs/architecture/system-architecture.md` nếu có thay đổi giao tiếp giữa Main và Renderer.
 - [ ] Cập nhật tài liệu CSDL tại `docs/database/` nếu có migration.
 - [ ] Ghi lại quyết định kiến trúc tại `docs/dev-logs/adr/` nếu có thay đổi kỹ thuật quan trọng.
 - [ ] Khi cần lưu dấu công việc, tạo nhật ký tại `docs/dev-logs/` theo [mẫu nhật ký](../dev-logs/daily-log-template.md).

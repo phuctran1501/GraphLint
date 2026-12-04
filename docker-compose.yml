@@ -1,59 +1,27 @@
 # ==============================================================================
-# Tep khoi chay cac dich vu ha tang phat trien cuc bo
+# Tep khoi chay dich vu co so du lieu cuc bo cho GraphLint
 # Su dung lenh: docker compose up -d de bat dau
 # Su dung lenh: docker compose down de dung va giai phong tai nguyen
 # ==============================================================================
 
-version: '3.8'
-
 services:
-  # Co so du lieu quan he PostgreSQL
-  postgres:
-    image: postgres:16-alpine
-    container_name: local_postgres
+  # Co so du lieu tai lieu MongoDB luu snapshot do thi va lich su phan tich
+  mongodb:
+    image: mongo:7
+    container_name: graphlint_mongo
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-my_db}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-graphlint}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${MONGO_PORT:-27017}:27017"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mongo_data:/data/db
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
       interval: 10s
       timeout: 5s
       retries: 5
-
-  # Bo nho dem Redis va quan ly hang doi cong viec
-  redis:
-    image: redis:7-alpine
-    container_name: local_redis
-    restart: unless-stopped
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  # May chu thu nghiem gui thu dien tu cuc bo Mailpit
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: local_mailpit
-    restart: unless-stopped
-    ports:
-      - "1025:1025" # Cong SMTP nhan thu
-      - "8025:8025" # Giao dien web xem hop thu den
-    environment:
-      MP_MAX_MESSAGES: 500
 
 volumes:
-  # Vung luu tru ben vung cho co so du lieu
-  postgres_data:
-  # Vung luu tru ben vung cho bo nho dem
-  redis_data:
+  # Vung luu tru ben vung cho du lieu MongoDB
+  mongo_data:

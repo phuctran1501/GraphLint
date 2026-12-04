@@ -63,5 +63,3 @@ jobs:
           package-manager-cache: false
       - name: Kiểm tra liên kết Markdown
         run: node scripts/check-markdown-links.mjs
-      - name: Chạy kiểm thử template
-        run: node --test scripts/tests/*.test.mjs

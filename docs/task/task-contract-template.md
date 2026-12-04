@@ -25,9 +25,8 @@ Mô tả rõ ràng, ngắn gọn kết quả cần đạt được sau khi hoàn
 
 Liệt kê tài liệu liên quan mà người thực hiện cần đọc trước khi bắt đầu.
 - Yêu cầu nghiệp vụ: `docs/requirements/user-stories-template.md`
-- Thiết kế kiến trúc: `docs/architecture/system-architecture.md`
+- Thiết kế kiến trúc & hợp đồng IPC: `docs/architecture/system-architecture.md`
 - Thiết kế CSDL: `docs/database/database-design.md`
-- Đặc tả API: `docs/api-spec/openapi-template.yaml`
 - Tiêu chuẩn mã nguồn: `docs/standards/coding-standards.md`
 
 ---
@@ -37,7 +36,7 @@ Liệt kê tài liệu liên quan mà người thực hiện cần đọc trư�
 Liệt kê các file và module được phép sửa. Thay các ví dụ dưới đây bằng phạm vi thực tế.
 - `src/modules/auth/...`
 - `tests/unit/auth/...`
-- `docs/api-spec/openapi-template.yaml`
+- `docs/architecture/system-architecture.md`
 
 ---
 

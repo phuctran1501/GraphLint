@@ -53,9 +53,8 @@ body:
       description: Giữ các tham chiếu liên quan đến tính năng và điền đường dẫn của dự án hiện tại.
       value: |
         - Yêu cầu nghiệp vụ: docs/requirements/user-stories-template.md
-        - Kiến trúc hệ thống: docs/architecture/system-architecture.md
+        - Kiến trúc hệ thống & hợp đồng IPC: docs/architecture/system-architecture.md
         - Thiết kế CSDL: docs/database/database-design.md
-        - Đặc tả API: docs/api-spec/openapi-template.yaml
         - Bản đặc tả UI/UX: docs/ui-ux/DESIGN.md
         - Khế ước tác vụ: docs/task/task-contract-template.md
     validations:

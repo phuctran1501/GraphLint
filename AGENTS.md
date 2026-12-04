@@ -15,7 +15,7 @@ Quy ước của repo dành cho người thực hiện tác vụ và trợ lý A
 ## Tra cứu và quy trình
 
 - Nếu có index CodeGraph, dùng MCP `codegraph_explore` hoặc CLI `codegraph explore` trước khi tìm bằng `rg`. Khi chưa có index, thiếu công cụ hoặc tra cứu lỗi, tiếp tục bằng `rg` và đọc file. Người dùng quyết định việc lập index. [Hướng dẫn CodeGraph](.codegraph/README.md)
-- Đọc [tầm nhìn sản phẩm](docs/product/) và [yêu cầu](docs/requirements/) liên quan. Cập nhật [kiến trúc](docs/architecture/), [CSDL](docs/database/), [API](docs/api-spec/) hoặc [UI/UX](docs/ui-ux/) theo phạm vi.
+- Đọc [tầm nhìn sản phẩm](docs/product/) và [yêu cầu](docs/requirements/) liên quan. Cập nhật [kiến trúc](docs/architecture/), [CSDL](docs/database/) hoặc [UI/UX](docs/ui-ux/) theo phạm vi.
 - Ghi công việc tại [docs/task/](docs/task/), kiểm thử theo tiêu chí nghiệm thu và ghi nhật ký hoặc ADR tại [docs/dev-logs/](docs/dev-logs/) khi phù hợp.
 - Dùng [hướng dẫn kiểm chứng template](scripts/README.md#kiểm-chứng-template) khi sửa CI, deploy hoặc script của template. Dự án kế thừa dùng thêm CI theo stack đã duyệt.
 

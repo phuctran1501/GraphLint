@@ -35,3 +35,14 @@ Tài liệu này cung cấp khung so sánh ưu và nhược điểm của các p
 | **Tính toàn vẹn (ACID)** | Rất nghiêm ngặt | Tốt (InnoDB) | Tốt ở cấp độ Document, hỗ trợ multi-doc |
 | **Độ linh hoạt dữ liệu** | Rất cao (Hybrid SQL + NoSQL + pgvector) | Trung bình | Cực cao (Schema-less) |
 | **Tìm kiếm ngữ nghĩa (AI Embeddings)** | Hỗ trợ qua `pgvector` cực mạnh | Chưa hỗ trợ sâu | Hỗ trợ qua Atlas Vector Search |
+
+---
+
+## 4. Giải Trình Lựa Chọn Cho GraphLint (Cấp 2 — MVP)
+
+| Thành Phần | Lựa Chọn Đã Duyệt | Lý Do Phù Hợp Với GraphLint |
+| :--- | :--- | :--- |
+| **Desktop Shell & Core Engine** | **Electron + TypeScript / Node.js** | Truy cập trực tiếp hệ thống tệp cục bộ với hiệu năng I/O tốt, dùng chung hệ sinh thái TypeScript cho cả Main Process (AST parser, graph engine) và Renderer UI, thuận tiện đóng gói đa nền tảng. |
+| **Giao Diện Đồ Thị (Renderer)** | **React + TypeScript** | Hệ sinh thái thư viện trực quan hóa đồ thị và thành phần UI phong phú, dễ quản lý trạng thái phức tạp khi lọc node, tô sáng chuỗi phụ thuộc và xem chi tiết tác động. |
+| **Lưu Trữ Dữ Liệu** | **MongoDB** | Cấu trúc Document linh hoạt phù hợp với dữ liệu đồ thị phụ thuộc (nodes, edges, circular chains, impact snapshots) có độ sâu và thuộc tính biến thiên theo từng ngôn ngữ/dự án. |
+| **Hạ Tầng Cục Bộ** | **Docker Compose + GitHub Actions** | Khởi chạy nhanh MongoDB đồng nhất giữa các máy phát triển; kiểm soát chất lượng mã và liên kết tài liệu tự động qua CI. |
