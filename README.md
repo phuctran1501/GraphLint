@@ -48,4 +48,4 @@ Dùng cùng [AGENTS.md](AGENTS.md) và Task Contract hoặc Issue khi giao việ
 
 > Đọc `AGENTS.md` và Task Contract hoặc Issue tôi gửi. Làm trong phạm vi đã ghi, chạy các lệnh kiểm chứng có thể chạy và báo kết quả kèm bằng chứng.
 
-Các [skill Markdown](.agents/skills/) và hướng dẫn tích hợp cho [Codex](docs/tooling/codex-workflow.md), [Antigravity](docs/tooling/antigravity-workflow.md) và [Claude Code](docs/tooling/claude-code-workflow.md) có sẵn trong repo.
+Các [skill Markdown](.agents/skills/) và hướng dẫn tích hợp cho [Antigravity](docs/tooling/antigravity-workflow.md) có sẵn trong repo.
