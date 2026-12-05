@@ -1,26 +1,28 @@
 # Cấu Trúc Phân Rã Công Việc (Work Breakdown Structure - WBS)
 
-Tài liệu này dùng để phân rã dự án từ cấp độ Epic (Tính năng lớn) xuống Task và Subtask kỹ thuật.
+Tài liệu phân rã phạm vi **GraphLint (MVP — Cấp 2)** từ Epic xuống các Task Contract kỹ thuật.
 
 ---
 
 ## 1. Nguyên Tắc Phân Rã (WBS Rules)
-- **Quy tắc 100%**: Tổng các nhiệm vụ con phải bao hàm 100% phạm vi của nhiệm vụ cha, không thừa, không thiếu.
-- **Kích thước tác vụ**. Ước lượng một tác vụ kỹ thuật trong khoảng `1–4 giờ` làm việc. Nếu dự kiến lớn hơn 8 giờ, chia nhỏ tiếp.
+- **Quy tắc 100%**: Tổng các nhiệm vụ con phải bao hàm `100%` phạm vi `US-001` đến `US-007` trong MVP, không thừa, không thiếu.
+- **Khóa phạm vi qua Task Contract**: Trước khi triển khai bất kỳ mã nào, người thực hiện hoặc trợ lý AI đọc đúng file Task Contract tương ứng trong `docs/task/`.
 
 ---
 
 ## 2. Bảng Phân Rã Công Việc Tổng Thể
 
-| WBS ID | Giai Đoạn / Epic | Mã Nhiệm Vụ | Tên Nhiệm Vụ Kỹ Thuật | Người hoặc nhóm phụ trách | Trạng Thái |
+| WBS ID | Giai Đoạn / Epic | Mã Nhiệm Vụ | Tên Nhiệm Vụ Kỹ Thuật | Vai Trò Phụ Trách | Trạng Thái |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `1.0` | **Thiết Kế & Chuẩn Bị** | `TASK-101` | Khảo sát & chốt Tech Stack tại `docs/techs/` | Tech Lead / User | Hoàn thành |
-| `1.1` | | `TASK-102` | Thiết kế CSDL và viết schema mẫu tại `docs/database/` | Kiến trúc | Đang làm |
-| `1.2` | | `TASK-103` | Viết đặc tả OpenAPI cho Module Auth & Items | Kiến trúc | Chờ xử lý |
-| `2.0` | **Lập Trình Backend** | `TASK-201` | Khởi tạo khung dự án (Scaffold) theo kiến trúc đã chọn | Backend | Chờ xử lý |
-| `2.1` | | `TASK-202` | Viết Service xác thực JWT và Middleware phân quyền | Backend | Chờ xử lý |
-| `2.2` | | `TASK-203` | Hiện thực CRUD endpoints cho Items kèm validation | Backend | Chờ xử lý |
-| `3.0` | **Kiểm Thử (QA)** | `TASK-301` | Viết Unit Test cho Auth Service & Token Generator | QA | Chờ xử lý |
-| `3.1` | | `TASK-302` | Viết Integration Test cho toàn bộ API endpoints | QA | Chờ xử lý |
-| `4.0` | **Hạ Tầng & Vận Hành** | `TASK-401` | Viết Dockerfile multi-stage và docker-compose.yml | DevOps | Chờ xử lý |
-| `4.1` | | `TASK-402` | Kích hoạt GitHub Actions CI kiểm tra lint & test tự động | DevOps | Chờ xử lý |
+| `1.1` | **Thiết Kế & Đặc Tả** | `DESIGN-01` | Chốt Tech Stack, MongoDB, Electron & dọn template tại [decision-checklist.md](../techs/decision-checklist.md) | Tech Lead / User | Hoàn thành |
+| `1.2` | | `DESIGN-02` | Viết Tầm nhìn, Lộ trình, PRD & User Stories tại [prd-template.md](../requirements/prd-template.md) | Architect / Product | Hoàn thành |
+| `1.3` | | `DESIGN-03` | Thiết kế kiến trúc Electron IPC, MongoDB & ADR tại [system-architecture.md](../architecture/system-architecture.md) | Architect | Hoàn thành |
+| `1.4` | | `DESIGN-04` | Thiết kế Wireframe 3 khung IDE, Cytoscape Visual Language & Tokens tại [user-journey-and-wireframes.md](../ui-ux/user-journey-and-wireframes.md) | UI/UX Designer | Hoàn thành |
+| `2.1` | **Hạ Tầng & Lưu Trữ Cục Bộ** | [`TASK-001`](task-001-electron-scaffold.md) | Khởi tạo khung `npm + electron-vite + TypeScript + React + Vitest`, Design Tokens & Application CI | DevOps / Fullstack | Chờ xử lý |
+| `2.2` | | [`TASK-002`](task-002-mongodb-workspace.md) | Kết nối MongoDB (4 collections + 6 indexes) & `WorkspaceManager` (`workspace:*` — `US-001`) | Backend | Chờ xử lý |
+| `3.1` | **Lõi Phân Tích AST & Đồ Thị** | [`TASK-003`](task-003-analysis-worker-ast.md) | `AnalysisEngine` Worker Thread (`LanguageParserPort`, `TypeScriptParserAdapter`, `GraphBuilder`, `analysis:progress`, `analysis:drilldown` — `US-002`) | Developer (Core) | Chờ xử lý |
+| `3.2` | | [`TASK-004`](task-004-cycle-impact-engine.md) | `CycleDetector` (Tarjan SCC) & `ImpactAnalyzer` (`maxDepth 1..10`) kèm Unit Test `>= 80%` (`US-003`, `US-004`) | Developer / QA | Chờ xử lý |
+| `4.1` | **Giao Diện IDE & Tính Năng MVP** | [`TASK-005`](task-005-ide-layout-cytoscape-ui.md) | Bố cục 3 khung IDE Dark-first/Light Mode, Cytoscape.js Canvas, `Ctrl+K`, Inspector (`US-001..004`) | Frontend / UI-UX | Chờ xử lý |
+| `4.2` | | [`TASK-006`](task-006-architecture-lint-rules.md) | `RuleEngine` (`lint_rules`, kiểm tra glob, `RuleViolation`) & UI Architecture Lint (`US-005`) | Fullstack | Chờ xử lý |
+| `4.3` | | [`TASK-007`](task-007-snapshot-history-diff.md) | `SnapshotRepository` (tách `snapshots` & `snapshot_graphs`, tính `SnapshotDiff`) & UI Lịch sử/Diff (`US-006`) | Fullstack | Chờ xử lý |
+| `4.4` | | [`TASK-008`](task-008-export-integration-dod.md) | `ExportService` (PNG/SVG/JSON — `US-007`), kiểm thử tích hợp end-to-end & rà soát DoD | Fullstack / QA | Chờ xử lý |

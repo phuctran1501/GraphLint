@@ -20,7 +20,7 @@
 ---
 
 ## 2. Lựa Chọn Core Engine & Main Process
-- [x] **TypeScript / Node.js**: Electron Main Process + Node.js Static Analysis Engine (quét thư mục dự án cục bộ, phân tích AST, dựng đồ thị phụ thuộc file/hàm/module, phát hiện Circular Dependency và tính phạm vi ảnh hưởng).
+- [x] **TypeScript / Node.js**: Electron Main Process + Node.js Static Analysis Engine (`TypeScript Compiler API` trên Worker Thread; quản lý gói bằng **npm** và build với **electron-vite** + **Vitest**).
 - [ ] **Python**: Không chọn.
 - [ ] **Golang**: Không chọn.
 - [ ] **C# / .NET**: Không chọn.
@@ -29,7 +29,7 @@
 ---
 
 ## 3. Lựa Chọn Frontend (Renderer UI)
-- [x] **React / TypeScript**: Giao diện Desktop trên Electron Renderer (trực quan hóa đồ thị phụ thuộc tương tác, cảnh báo vòng lặp và bảng tác động thay đổi).
+- [x] **React / TypeScript**: Giao diện Desktop trên Electron Renderer (trực quan hóa đồ thị phụ thuộc tương tác bằng **Cytoscape.js**, cảnh báo vòng lặp và bảng tác động thay đổi).
 - [ ] **Vue / Nuxt.js**: Không chọn.
 - [ ] **Svelte / SvelteKit**: Không chọn.
 - [ ] **Mobile**: Không chọn.
@@ -55,6 +55,6 @@
 ---
 
 ## 6. Xác Nhận Của Tech Lead
-- **Ngày phê duyệt**: `2026-12-04`
+- **Ngày phê duyệt**: `2026-12-05`
 - **Người phê duyệt**: `Chủ dự án`
-- **Ghi chú bổ sung**: `GraphLint là công cụ Desktop cho lập trình viên mở trực tiếp thư mục dự án trên máy tính để tự động vẽ bản đồ phụ thuộc giữa các file, hàm và module; cảnh báo sớm Circular Dependency và dự đoán phạm vi ảnh hưởng trước khi sửa code.`
+- **Ghi chú bổ sung**: `GraphLint là công cụ Desktop cho lập trình viên mở trực tiếp thư mục dự án trên máy tính để tự động vẽ bản đồ phụ thuộc giữa các file, hàm và module; cảnh báo sớm Circular Dependency và dự đoán phạm vi ảnh hưởng trước khi sửa code. Build tooling: npm + electron-vite (Vite + TypeScript + React + Vitest) + Cytoscape.js.`
