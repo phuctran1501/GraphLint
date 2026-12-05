@@ -1,0 +1,57 @@
+/* Khai bao bien giao dien Light Mode va Dark Mode mac dinh cho GraphLint */
+:root {
+  --color-primary: #0E7490;
+  --color-primary-hover: #155E75;
+  --color-primary-contrast: #FFFFFF;
+  --color-secondary: #475569;
+  --color-bg-base: #F8FAFC;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-elevated: #F1F5F9;
+  --color-border: #CBD5E1;
+  --color-text-main: #0F172A;
+  --color-text-muted: #475569;
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-danger: #DC2626;
+  --graph-node-bg: #FFFFFF;
+  --graph-node-border: #94A3B8;
+  --graph-module-bg: #EEF2F6;
+  --graph-node-selected: #0E7490;
+  --graph-edge-default: #94A3B8;
+  --graph-edge-cycle: #DC2626;
+  --graph-edge-impact: #B45309;
+  --graph-edge-violation: #B91C1C;
+  --graph-dim-opacity: 0.22;
+  --focus-ring: 2px solid #0E7490;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+html.dark {
+  --color-primary: #22D3EE;
+  --color-primary-hover: #06B6D4;
+  --color-primary-contrast: #06202A;
+  --color-secondary: #94A3B8;
+  --color-bg-base: #0B0F17;
+  --color-bg-surface: #131A26;
+  --color-bg-elevated: #1A2332;
+  --color-border: #243044;
+  --color-text-main: #F1F5F9;
+  --color-text-muted: #94A3B8;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+  --graph-node-bg: #1A2332;
+  --graph-node-border: #334155;
+  --graph-module-bg: #101724;
+  --graph-node-selected: #22D3EE;
+  --graph-edge-default: #475569;
+  --graph-edge-cycle: #EF4444;
+  --graph-edge-impact: #F59E0B;
+  --graph-edge-violation: #F87171;
+  --graph-dim-opacity: 0.18;
+  --focus-ring: 2px solid #22D3EE;
+}
