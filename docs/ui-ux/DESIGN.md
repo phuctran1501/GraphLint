@@ -48,3 +48,11 @@
 - **Biểu mẫu & Bộ lọc (Inputs & Filters)**:
   - Ô tìm kiếm ký hiệu/đường dẫn dùng `JetBrains Mono`, viền focus `#22D3EE` đạt chuẩn tương phản WCAG 2.1 AA.
   - Thông báo lỗi hoặc cảnh báo phân tích hiển thị rõ nguyên nhân và đường dẫn tệp gây lỗi.
+
+---
+
+## 5. Kiểm Toán Impeccable & Ngôn Ngữ Đồ Thị
+- **Bản đồ hành trình, Wireframe 3 khung IDE và Ma trận 5 trạng thái**: Xem chi tiết tại [user-journey-and-wireframes.md](user-journey-and-wireframes.md).
+- **Chống lối mòn thiết kế (Anti-AI Tells)**: Không lồng card quá 2 cấp, phân tách vùng bằng viền mảnh `1px`, không dùng gradient sáo rỗng, mọi màu trạng thái trên Cytoscape.js dùng đúng token trong [design-tokens-template.md](design-tokens-template.md).
+- **Chuẩn tiếp cận (WCAG 2.1 AA)**: Tỷ lệ tương phản chữ thường `>= 4.5:1` ở cả Dark Mode và Light Mode; điều hướng bàn phím đầy đủ (`Ctrl+O`, `Ctrl+K`, `Ctrl+Shift+R`, `F`, `Escape`, `Tab`) với `:focus-visible` rõ nét.
+
