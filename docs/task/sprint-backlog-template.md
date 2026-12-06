@@ -11,8 +11,8 @@
 
 | Mã Task | Tiêu Đề Nhiệm Vụ | User Story | Phụ Trách | Điểm (SP) | Ước Lượng | Trạng Thái |
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
-| [`TASK-001`](task-001-electron-scaffold.md) | Khởi tạo khung `npm + electron-vite + React + Vitest` & Application CI | Hạ tầng | DevOps / Fullstack | 3 | 3h | ⚪ TODO |
-| [`TASK-002`](task-002-mongodb-workspace.md) | Kết nối MongoDB & `WorkspaceManager` (`workspace:*`) | `US-001` | Backend | 3 | 3h | ⚪ TODO |
+| [`TASK-001`](task-001-electron-scaffold.md) | Khởi tạo khung `npm + electron-vite + React + Vitest` & Application CI | Hạ tầng | DevOps / Fullstack | 3 | 3h | ✅ DONE |
+| [`TASK-002`](task-002-mongodb-workspace.md) | Kết nối MongoDB & `WorkspaceManager` (`workspace:*`) | `US-001` | Backend | 3 | 3h | 🟣 IN REVIEW |
 | [`TASK-003`](task-003-analysis-worker-ast.md) | `AnalysisEngine` Worker Thread (`TypeScriptParserAdapter`, `GraphBuilder`, Drill-down) | `US-002` | Developer | 8 | 8h | ⚪ TODO |
 | [`TASK-004`](task-004-cycle-impact-engine.md) | `CycleDetector` (Tarjan SCC) & `ImpactAnalyzer` kèm Unit Test `>= 80%` | `US-003`, `US-004` | Developer / QA | 5 | 5h | ⚪ TODO |
 | [`TASK-005`](task-005-ide-layout-cytoscape-ui.md) | Giao diện 3 khung IDE Dark-first, Cytoscape.js Canvas & Inspector | `US-001..004` | Frontend / UI-UX | 8 | 8h | ⚪ TODO |

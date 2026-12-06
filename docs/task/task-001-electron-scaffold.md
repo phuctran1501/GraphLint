@@ -58,11 +58,11 @@ Thiết lập khung dự án **GraphLint** bằng `npm` và `electron-vite` (Typ
 
 ## 7. Tiêu Chí Nghiệm Thu (Acceptance Criteria)
 
-- [ ] AC-01: Cấu trúc thư mục `src/main`, `src/preload`, `src/renderer`, `src/shared`, `src/worker` khớp với kiến trúc trong `system-architecture.md`.
-- [ ] AC-02: Cửa sổ Electron khởi chạy được trong chế độ dev, bật mặc định `html.dark` theo `design-tokens-template.md` và đảm bảo `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`.
-- [ ] AC-03: `src/shared/` xuất đầy đủ các kiểu `IpcResult<T>`, `GraphLintErrorCode`, `GraphNode`, `GraphEdge`, `CircularDependency`, `ImpactResult`, `RuleViolation`, `ParseErrorItem`, `SnapshotDiff`.
-- [ ] AC-04: Có sẵn `.github/workflows/application-ci.yml` chạy `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` và `npm run build`.
-- [ ] AC-05: Tất cả lệnh `lint`, `typecheck`, `test`, `build` và `check-markdown-links` đều chạy thành công (`PASS`).
+- [x] AC-01: Cấu trúc thư mục `src/main`, `src/preload`, `src/renderer`, `src/shared`, `src/worker` khớp với kiến trúc trong `system-architecture.md`.
+- [x] AC-02: Cửa sổ Electron khởi chạy được trong chế độ dev, bật mặc định `html.dark` theo `design-tokens-template.md` và đảm bảo `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`.
+- [x] AC-03: `src/shared/` xuất đầy đủ các kiểu `IpcResult<T>`, `GraphLintErrorCode`, `GraphNode`, `GraphEdge`, `CircularDependency`, `ImpactResult`, `RuleViolation`, `ParseErrorItem`, `SnapshotDiff`.
+- [x] AC-04: Có sẵn `.github/workflows/application-ci.yml` chạy `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` và `npm run build`.
+- [x] AC-05: Tất cả lệnh `lint`, `typecheck`, `test`, `build` và `check-markdown-links` đều chạy thành công (`PASS`).
 
 ---
 
@@ -80,7 +80,7 @@ Thiết lập khung dự án **GraphLint** bằng `npm` và `electron-vite` (Typ
 
 | Hạng mục kiểm tra | Trạng thái (PASS / FAIL / NOT RUN) | Bằng chứng thực thi |
 | :--- | :--- | :--- |
-| Typecheck & Lint (`npm run typecheck`, `npm run lint`) | `[Trạng thái]` | `[Lệnh và kết quả thực tế]` |
-| Unit Test (`npm test`) | `[Trạng thái]` | `[Số test case đạt/trượt]` |
-| Build (`npm run build`) | `[Trạng thái]` | `[Kết quả biên dịch electron-vite]` |
-| Rà soát bảo mật Electron & chú thích | `[Trạng thái]` | `[Phạm vi đã rà]` |
+| Typecheck & Lint (`npm run typecheck`, `npm run lint`) | `PASS` | Đã merge PR `#9`; kiểm chứng lại sau chuẩn hóa `eslint.config.mjs` thoát mã `0` |
+| Unit Test (`npm test`) | `PASS` | `tests/unit/scaffold.test.ts` đạt `4/4` test cases |
+| Build (`npm run build`) | `PASS` | `electron-vite build` biên dịch đủ bundle `out/main/`, `out/preload/`, `out/renderer/` |
+| Rà soát bảo mật Electron & chú thích | `PASS` | `security-reviewer` xác nhận sandbox, CSP, navigation guards và 0 dấu `()` trong chú thích |
