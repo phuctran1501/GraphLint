@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -9,6 +9,13 @@ import {
   resolvePathInsideWorkspace,
   validateWorkspaceDirectory
 } from '../../../src/main/workspace';
+import {
+  MAX_IGNORE_PATTERNS_COUNT,
+  MAX_ROOT_PATH_LENGTH,
+  workspaceOpenInputSchema,
+  workspacePersistSchema,
+  workspaceUpdateConfigInputSchema
+} from '../../../src/main/workspace/schemas';
 
 // Bộ kiểm thử xác thực đường dẫn thư mục dự án và chống thoát phạm vi workspace
 describe('Workspace Path Security', () => {
@@ -36,7 +43,7 @@ describe('Workspace Path Security', () => {
     if (result.ok) {
       expect(result.data.name).toBe('demo-app');
       expect(result.data.tsconfigPath).toBe('tsconfig.json');
-      expect(result.data.rootPath).toBe(path.resolve(projectDir));
+      expect(result.data.rootPath).toBe(await realpath(projectDir));
     }
   });
 
@@ -183,5 +190,45 @@ describe('Workspace Path Security', () => {
     if (!invalidResult.ok) {
       expect(invalidResult.error.code).toBe('ERR_INVALID_PATH');
     }
+  });
+
+  it('should_enforce_schema_boundaries_when_validating_open_update_and_persist_inputs', () => {
+    // Chuẩn bị
+    const exactMaxPatterns = Array.from({ length: MAX_IGNORE_PATTERNS_COUNT }, (_, i) => `dir-${i}`);
+    const overMaxPatterns = Array.from(
+      { length: MAX_IGNORE_PATTERNS_COUNT + 1 },
+      (_, i) => `dir-${i}`
+    );
+    const oversizedRootPath = 'a'.repeat(MAX_ROOT_PATH_LENGTH + 1);
+
+    // Hành động
+    const validUpdate = workspaceUpdateConfigInputSchema.safeParse({
+      workspaceId: 'ws-1',
+      ignorePatterns: exactMaxPatterns
+    });
+    const tooManyPatterns = workspaceUpdateConfigInputSchema.safeParse({
+      workspaceId: 'ws-1',
+      ignorePatterns: overMaxPatterns
+    });
+    const oversizedPathResult = workspaceOpenInputSchema.safeParse({
+      rootPath: oversizedRootPath
+    });
+    const blankRootPathResult = workspaceOpenInputSchema.safeParse({
+      rootPath: '   '
+    });
+    const spaceNamePersist = workspacePersistSchema.safeParse({
+      schemaVersion: 1,
+      name: '   ',
+      rootPath: '/tmp/   ',
+      ignorePatterns: ['dist'],
+      tsconfigPath: null
+    });
+
+    // Khẳng định
+    expect(validUpdate.success).toBe(true);
+    expect(tooManyPatterns.success).toBe(false);
+    expect(oversizedPathResult.success).toBe(false);
+    expect(blankRootPathResult.success).toBe(false);
+    expect(spaceNamePersist.success).toBe(true);
   });
 });

@@ -7,7 +7,6 @@ import type {
 } from 'electron';
 import { IPC_CHANNELS } from '@shared/ipc';
 import { err, ok, type IpcResult } from '@shared/types';
-import { redactMongoCredentialsInText } from '../db';
 import { appLogger } from '../logger';
 import { validateWorkspaceDirectory, type WorkspaceManager } from '../workspace';
 
@@ -54,8 +53,7 @@ function toSafeUnexpectedIpcError(
   fallbackMessage: string
 ): IpcResult<never> {
   appLogger.error('Phát sinh ngoại lệ ngoài dự kiến khi xử lý kênh IPC', { channel }, error);
-  const rawMessage = error instanceof Error ? error.message : fallbackMessage;
-  return err('ERR_INVALID_PATH', redactMongoCredentialsInText(rawMessage));
+  return err('ERR_INVALID_PATH', fallbackMessage);
 }
 
 // Mở hộp thoại hệ điều hành chọn thư mục dự án và xác thực quyền đọc

@@ -49,20 +49,18 @@ export function resolvePathInsideWorkspace(rootPath: string, targetPath: string)
     return err('ERR_INVALID_PATH', 'Đường dẫn chứa ký tự không hợp lệ');
   }
 
-  const trimmedRoot = rootPath.trim();
-  const trimmedTarget = targetPath.trim();
-  if (trimmedRoot.length === 0 || trimmedTarget.length === 0) {
+  if (rootPath.trim().length === 0 || targetPath.trim().length === 0) {
     return err('ERR_INVALID_PATH', 'Đường dẫn không được để trống');
   }
 
-  const normalizedRoot = path.resolve(trimmedRoot);
-  const resolvedTarget = path.resolve(normalizedRoot, trimmedTarget);
+  const normalizedRoot = path.resolve(rootPath);
+  const resolvedTarget = path.resolve(normalizedRoot, targetPath);
   const relative = path.relative(normalizedRoot, resolvedTarget);
 
   if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
     appLogger.warn('Chặn truy cập đường dẫn vượt phạm vi workspace', {
       rootPath: normalizedRoot,
-      targetPath: trimmedTarget
+      targetPath
     });
     return err(
       'ERR_PATH_TRAVERSAL',
@@ -85,7 +83,7 @@ export async function resolveExistingPathInsideWorkspace(
 
   let realRoot: string;
   try {
-    realRoot = await realpath(path.resolve(rootPath.trim()));
+    realRoot = await realpath(path.resolve(rootPath));
   } catch (error: unknown) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === 'ENOENT') {
@@ -162,12 +160,11 @@ export async function validateWorkspaceDirectory(
     return err('ERR_INVALID_PATH', 'Đường dẫn thư mục không được chứa ký tự null');
   }
 
-  const trimmed = rawPath.trim();
-  if (trimmed.length === 0) {
+  if (rawPath.trim().length === 0) {
     return err('ERR_INVALID_PATH', 'Vui lòng cung cấp đường dẫn thư mục dự án hợp lệ');
   }
 
-  const dirResult = await verifyReadableDirectory(path.resolve(trimmed));
+  const dirResult = await verifyReadableDirectory(path.resolve(rawPath));
   if (!dirResult.ok) {
     return dirResult;
   }

@@ -1,3 +1,4 @@
+import { MongoParseError } from 'mongodb';
 import { describe, expect, it } from 'vitest';
 import { createStructuredLogger, type StructuredLogEntry } from '../../src/main/logger';
 
@@ -64,5 +65,44 @@ describe('Structured JSON Logger', () => {
     expect(entries[0]?.error?.message).toBe(
       'Socket closed for mongodb://***:***@localhost:27017/graphlint'
     );
+  });
+
+  it('should_update_min_level_dynamically_when_calling_set_min_level', () => {
+    // Chuẩn bị
+    const entries: StructuredLogEntry[] = [];
+    const logger = createStructuredLogger({
+      minLevel: 'info',
+      sink: (entry) => entries.push(entry)
+    });
+
+    // Hành động
+    logger.warn('Cảnh báo ban đầu');
+    logger.setMinLevel('error');
+    logger.warn('Cảnh báo bị ẩn sau khi đổi mức');
+    logger.error('Lỗi vẫn được ghi nhận');
+
+    // Khẳng định
+    expect(entries).toHaveLength(2);
+    expect(entries.map((item) => item.level)).toEqual(['warn', 'error']);
+  });
+
+  it('should_hide_malformed_uri_passwords_with_spaces_when_serializing_mongo_parse_error', () => {
+    // Chuẩn bị
+    const entries: StructuredLogEntry[] = [];
+    const logger = createStructuredLogger({
+      minLevel: 'debug',
+      sink: (entry) => entries.push(entry)
+    });
+    const parseError = new MongoParseError('Invalid URI mongodb://user:pass word@/db');
+
+    // Hành động
+    logger.error('Không thể phân tích chuỗi kết nối', undefined, parseError);
+
+    // Khẳng định
+    expect(entries).toHaveLength(1);
+    const serialized = JSON.stringify(entries[0]);
+    expect(serialized).not.toContain('pass');
+    expect(serialized).not.toContain('word');
+    expect(entries[0]?.error?.stack).toBeUndefined();
   });
 });

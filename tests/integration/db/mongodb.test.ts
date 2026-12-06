@@ -184,4 +184,31 @@ describe('MongoDB Integration & Workspace Repository', () => {
       expect(listed.data.workspaces.some((w) => w.id === opened.data.workspace.id)).toBe(true);
     }
   });
+
+  it('should_remain_closed_without_publishing_client_when_close_is_called_during_connect', async (ctx) => {
+    // Chuẩn bị
+    if (!mongoAvailable) {
+      ctx.skip();
+      return;
+    }
+
+    const raceManager = new MongoDatabaseManager({
+      mongodbUri: localMongoUri,
+      dbName: testDbName,
+      serverSelectionTimeoutMS: 2000,
+      connectTimeoutMS: 2000
+    });
+
+    // Hành động
+    const connectPromise = raceManager.connect();
+    await raceManager.close();
+    const settled = await connectPromise.then(
+      () => 'resolved',
+      () => 'rejected'
+    );
+
+    // Khẳng định
+    expect(settled).toBe('rejected');
+    expect(raceManager.isConnected()).toBe(false);
+  });
 });

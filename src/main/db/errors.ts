@@ -1,10 +1,14 @@
 import {
   MongoNetworkError,
   MongoNetworkTimeoutError,
+  MongoServerError,
   MongoServerSelectionError,
   MongoTopologyClosedError
 } from 'mongodb';
 import { err, type IpcResult } from '@shared/types';
+
+const REDACTED_MONGO_URI = 'mongodb://***';
+const MONGO_SHUTDOWN_ERROR_CODES = new Set<number>([91, 11600]);
 
 // Ngoại lệ chuẩn hóa cho lỗi kết nối hoặc khởi tạo chỉ mục cơ sở dữ liệu MongoDB
 export class DatabaseConnectionError extends Error {
@@ -15,6 +19,35 @@ export class DatabaseConnectionError extends Error {
     this.name = 'DatabaseConnectionError';
     this.cause = cause;
   }
+}
+
+// Che giá trị các tham số mật khẩu nhạy cảm trong phần query string của chuỗi kết nối
+function redactSensitiveQueryParams(uriText: string): string {
+  return uriText.replace(
+    /([?&](?:tlsCertificateKeyFilePassword|proxyPassword|password)=)[^&#]*/gi,
+    '$1***'
+  );
+}
+
+// Thử che thông tin xác thực bằng bộ phân tích URL chuẩn khi chuỗi kết nối hợp lệ
+function trySanitizeParsedMongoUrl(trimmed: string): string | null {
+  try {
+    const parsed = new URL(trimmed);
+    const hasPathAt = parsed.pathname.includes('@');
+    const hasHostInSearch = /@[^&#]*\//.test(parsed.search);
+    if ((parsed.username.length > 0 || parsed.password.length > 0) && !hasPathAt && !hasHostInSearch) {
+      const sanitized = `${parsed.protocol}//***:***@${parsed.host}${parsed.pathname}${parsed.search}${parsed.hash}`;
+      return redactSensitiveQueryParams(sanitized);
+    }
+    const afterScheme = trimmed.slice(trimmed.indexOf('://') + 3);
+    const beforePath = afterScheme.split('/')[0] ?? '';
+    if (!beforePath.includes('@') && !parsed.search.includes('@')) {
+      return redactSensitiveQueryParams(trimmed);
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 // Che thông tin tài khoản và mật khẩu trong chuỗi kết nối MongoDB trước khi ghi log hoặc trả về giao diện
@@ -29,35 +62,33 @@ export function sanitizeMongoUri(rawUri: string): string {
     return trimmed;
   }
 
-  // Ưu tiên khớp cụm host sau dấu a còng để xử lý cả mật khẩu chưa mã hóa chứa dấu gạch chéo hoặc hỏi chấm
+  const urlSanitized = trySanitizeParsedMongoUrl(trimmed);
+  if (urlSanitized !== null) {
+    return urlSanitized;
+  }
+
   const credMatch = trimmed.match(
-    /^(mongodb(?:\+srv)?:\/\/)([^\s]*)@([a-zA-Z0-9._[\]-]+(?::\d+)?(?:,[a-zA-Z0-9._[\]-]+(?::\d+)?)*(?:\/.*|\?.*)?)$/i
+    /^(mongodb(?:\+srv)?:\/\/)([^\s]*)@([a-zA-Z0-9._[\]-]+(?::\d+)?(?:,[a-zA-Z0-9._[\]-]+(?::\d+)?)*(?:\/[^\s]*|\?[^\s]*)?)$/i
   );
   if (credMatch) {
-    return `${credMatch[1]}***:***@${credMatch[3]}`;
+    return redactSensitiveQueryParams(`${credMatch[1]}***:***@${credMatch[3]}`);
   }
 
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.username.length > 0 || parsed.password.length > 0) {
-      return `${parsed.protocol}//***:***@${parsed.host}${parsed.pathname}${parsed.search}${parsed.hash}`;
-    }
-  } catch {
-    const prefix = trimmed.slice(0, schemeIndex + 3);
-    const rest = trimmed.slice(schemeIndex + 3);
-    const atIndex = rest.lastIndexOf('@');
-    if (atIndex !== -1) {
-      return `${prefix}***:***@${rest.slice(atIndex + 1)}`;
-    }
+  const prefix = trimmed.slice(0, schemeIndex + 3);
+  const rest = trimmed.slice(schemeIndex + 3);
+  const atIndex = rest.lastIndexOf('@');
+  if (atIndex !== -1) {
+    return redactSensitiveQueryParams(`${prefix}***:***@${rest.slice(atIndex + 1)}`);
   }
 
-  return trimmed;
+  return REDACTED_MONGO_URI;
 }
 
 // Che mọi chuỗi kết nối MongoDB có thể xuất hiện trong thông điệp lỗi nội bộ
 export function redactMongoCredentialsInText(message: string): string {
-  return message.replace(/mongodb(?:\+srv)?:\/\/[^\s"'`]+/gi, (matched) =>
-    sanitizeMongoUri(matched)
+  return message.replace(
+    /mongodb(?:\+srv)?:\/\/(?:[^\r\n]*?@[^\s"'`]*|[^\s"'`]+)/gi,
+    (matched) => (/\s/.test(matched) ? REDACTED_MONGO_URI : sanitizeMongoUri(matched))
   );
 }
 
@@ -81,15 +112,17 @@ export function isMongoConnectionError(error: unknown): boolean {
     return true;
   }
 
+  if (
+    error instanceof MongoServerError &&
+    typeof error.code === 'number' &&
+    MONGO_SHUTDOWN_ERROR_CODES.has(error.code)
+  ) {
+    return true;
+  }
+
   if (error instanceof Error) {
-    const message = error.message;
-    return (
-      message.includes('ECONNREFUSED') ||
-      message.includes('ETIMEDOUT') ||
-      message.includes('ENOTFOUND') ||
-      message.includes('ECONNRESET') ||
-      message.includes('Server selection timed out') ||
-      message.includes('Topology is closed')
+    return /ECONNREFUSED|ETIMEDOUT|ENOTFOUND|ECONNRESET|Server selection timed out|Topology is closed/.test(
+      error.message
     );
   }
 

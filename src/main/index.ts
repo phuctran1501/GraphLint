@@ -13,6 +13,7 @@ import { MongoWorkspaceRepository, WorkspaceManager } from './workspace';
 loadDotenv();
 
 const appEnv = parseAppEnv(process.env);
+appLogger.setMinLevel(appEnv.logLevel);
 const explicitDbName = process.env.MONGO_DB?.trim();
 const dbManager = new MongoDatabaseManager({
   mongodbUri: appEnv.mongodbUri,
@@ -50,9 +51,12 @@ function isAllowedRendererNavigation(
     if (parsed.protocol !== 'file:') {
       return false;
     }
-    const urlWithoutHashOrQuery = `${parsed.origin}${parsed.pathname}`;
-    const expectedWithoutHashOrQuery = allowedProdFileUrl.split('#')[0]?.split('?')[0] ?? '';
-    return urlWithoutHashOrQuery === expectedWithoutHashOrQuery;
+    const expected = new URL(allowedProdFileUrl);
+    parsed.search = '';
+    parsed.hash = '';
+    expected.search = '';
+    expected.hash = '';
+    return parsed.href === expected.href;
   } catch {
     return false;
   }

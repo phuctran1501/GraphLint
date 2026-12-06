@@ -79,5 +79,5 @@ Thiết lập lớp kết nối MongoDB cục bộ theo `MONGODB_URI`, khởi t�
 | Hạng mục kiểm tra | Trạng thái (PASS / FAIL / NOT RUN) | Bằng chứng thực thi |
 | :--- | :--- | :--- |
 | Typecheck & Lint | `PASS` | `npm run typecheck` và `npm run lint` (bao gồm `max-lines-per-function <= 50`, `no-empty`) thoát mã `0` |
-| Unit & DB Index Test | `PASS` | `npm run test:coverage`: `5/5` file, `24/24` test đạt (gồm tích hợp MongoDB cục bộ 4 collections + 6 indexes); độ bao phủ `82.78%` Lines/Stmts, `77.05%` Branch, `88.70%` Funcs |
+| Unit & DB Index Test | `PASS` | `npm run test:coverage`: `5/5` file, `29/29` test đạt (gồm tích hợp MongoDB cục bộ 4 collections + 6 indexes và toàn bộ ca biên/hồi quy); độ bao phủ `87.12%` Lines/Stmts, `80.72%` Branch, `91.30%` Funcs |
 | Rà soát bảo mật Path Traversal | `PASS` | `security-reviewer` đánh giá 0 `CRITICAL`; toàn bộ 5 `WARNING` đã sửa và xác minh trong `pathSecurity.test.ts`, `workspaceManager.test.ts`, `mongodb.test.ts` |

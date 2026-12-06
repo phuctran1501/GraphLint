@@ -8,7 +8,13 @@ export const MAX_WORKSPACE_ID_LENGTH = 64;
 
 // Lược đồ kiểm tra dữ liệu đầu vào khi mở một workspace cục bộ
 export const workspaceOpenInputSchema = z.object({
-  rootPath: z.string().trim().min(1).max(MAX_ROOT_PATH_LENGTH),
+  rootPath: z
+    .string()
+    .min(1)
+    .max(MAX_ROOT_PATH_LENGTH)
+    .refine((value) => value.trim().length > 0, {
+      message: 'Đường dẫn thư mục không được chỉ chứa khoảng trắng'
+    }),
   ignorePatterns: z
     .array(z.string().max(MAX_IGNORE_PATTERN_LENGTH))
     .max(MAX_IGNORE_PATTERNS_COUNT)
@@ -29,8 +35,8 @@ export const workspaceUpdateConfigInputSchema = z.object({
 // Lược đồ kiểm tra dữ liệu workspace trước khi ghi xuống cơ sở dữ liệu
 export const workspacePersistSchema = z.object({
   schemaVersion: z.number().int().positive(),
-  name: z.string().trim().min(1),
-  rootPath: z.string().trim().min(1),
+  name: z.string().min(1),
+  rootPath: z.string().min(1),
   ignorePatterns: z.array(z.string()),
   tsconfigPath: z.string().min(1).nullable()
 });

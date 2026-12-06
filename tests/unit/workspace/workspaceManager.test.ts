@@ -1,13 +1,16 @@
-import { mkdtemp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { BrowserWindow, Dialog, IpcMain } from 'electron';
+import { MongoServerError } from 'mongodb';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { IPC_CHANNELS } from '../../../src/shared/ipc';
 import type { SnapshotListItem, WorkspaceDoc } from '../../../src/shared/types';
 import {
   DatabaseConnectionError,
+  isMongoConnectionError,
   redactMongoCredentialsInText,
+  resolveDatabaseName,
   sanitizeMongoUri
 } from '../../../src/main/db';
 import {
@@ -260,8 +263,73 @@ describe('WorkspaceManager & Workspace IPC', () => {
       'mongodb://***:***@localhost:27017/graphlint?w=majority'
     );
     expect(
+      sanitizeMongoUri(
+        'mongodb://user:pass@localhost:27017/custom?tlsCertificateKeyFilePassword=keySecret&proxyPassword=proxySecret&appName=dev@local'
+      )
+    ).toBe(
+      'mongodb://***:***@localhost:27017/custom?tlsCertificateKeyFilePassword=***&proxyPassword=***&appName=dev@local'
+    );
+    expect(sanitizeMongoUri('mongodb://alice:topSecretPass')).toBe('mongodb://***');
+    expect(
       redactMongoCredentialsInText('Kết nối thất bại tới mongodb://admin:p@ss/1@127.0.0.1:27017/db')
     ).toBe('Kết nối thất bại tới mongodb://***:***@127.0.0.1:27017/db');
+    expect(isMongoConnectionError(new MongoServerError({ message: 'shutdown', code: 11600 }))).toBe(
+      true
+    );
+    expect(isMongoConnectionError(new MongoServerError({ message: 'shutdown', code: 91 }))).toBe(
+      true
+    );
+    expect(
+      resolveDatabaseName('mongodb://user:pass@localhost:27017/custom?appName=dev@local')
+    ).toBe('custom');
+    expect(resolveDatabaseName('mongodb://localhost:27017/graph%6cint')).toBe('graphlint');
+    expect(() => resolveDatabaseName('mongodb://localhost:27017/bad%ZZname')).toThrow();
+  });
+
+  it('should_return_fixed_fallback_message_when_ipc_handler_catches_unexpected_error', async () => {
+    // Chuẩn bị
+    const handlers = new Map<string, (event: unknown, ...args: unknown[]) => Promise<unknown>>();
+    const mockIpcMain: Pick<IpcMain, 'handle'> = {
+      handle: (channel, listener) => {
+        handlers.set(channel, listener as (event: unknown, ...args: unknown[]) => Promise<unknown>);
+      }
+    };
+    const fakeMainFrame = { id: 1 };
+    const fakeWebContents = { mainFrame: fakeMainFrame };
+    const fakeWindow = {
+      isDestroyed: () => false,
+      webContents: fakeWebContents
+    } as unknown as BrowserWindow;
+    const authorizedEvent = { sender: fakeWebContents, senderFrame: fakeMainFrame };
+    const failingRepo: WorkspaceRepositoryPort = {
+      upsertByRootPath: (input) => repository.upsertByRootPath(input),
+      findById: (id) => repository.findById(id),
+      findAllSortedByUpdated: async () => {
+        throw new Error('Internal host 10.0.0.5:27017 leaked detail');
+      },
+      updateIgnorePatterns: (id, patterns) => repository.updateIgnorePatterns(id, patterns),
+      findLatestSnapshotSummary: (id) => repository.findLatestSnapshotSummary(id)
+    };
+    const failingManager = new WorkspaceManager(failingRepo);
+
+    // Hành động
+    registerWorkspaceIpcHandlers({
+      ipcMain: mockIpcMain,
+      dialog: { showOpenDialog: (async () => ({ canceled: true, filePaths: [] })) as Dialog['showOpenDialog'] },
+      getWindow: () => fakeWindow,
+      workspaceManager: failingManager
+    });
+    const listHandler = handlers.get(IPC_CHANNELS.WORKSPACE_LIST);
+    const result = (await listHandler?.(authorizedEvent, undefined)) as {
+      ok: boolean;
+      error?: { code: string; message: string };
+    };
+
+    // Khẳng định
+    expect(result.ok).toBe(false);
+    expect(result.error?.code).toBe('ERR_INVALID_PATH');
+    expect(result.error?.message).toBe('Không thể tải danh sách workspace');
+    expect(result.error?.message).not.toContain('10.0.0.5');
   });
 
   it('should_handle_four_workspace_ipc_channels_and_reject_unauthorized_sender_when_registered', async () => {
@@ -340,7 +408,7 @@ describe('WorkspaceManager & Workspace IPC', () => {
     expect(canceledResp).toEqual({ ok: true, data: { canceled: true } });
     expect(selectedResp).toEqual({
       ok: true,
-      data: { canceled: false, rootPath: path.resolve(projectDir) }
+      data: { canceled: false, rootPath: await realpath(projectDir) }
     });
     expect(openedResp.ok).toBe(true);
     expect(listedResp.ok).toBe(true);

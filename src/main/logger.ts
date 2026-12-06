@@ -1,3 +1,4 @@
+import { MongoParseError } from 'mongodb';
 import { redactMongoCredentialsInText } from './db/errors';
 
 // Cấp độ nhật ký có cấu trúc theo biến môi trường LOG_LEVEL
@@ -19,8 +20,9 @@ export interface StructuredLogEntry {
   error?: StructuredLogError;
 }
 
-// Giao diện ghi nhật ký cho phép thay thế khi kiểm thử đơn vị
+// Giao diện ghi nhật ký cho phép thay thế và điều chỉnh mức lọc khi chạy ứng dụng
 export interface StructuredLogger {
+  setMinLevel(level: LogLevel): void;
   debug(message: string, context?: Record<string, unknown>): void;
   info(message: string, context?: Record<string, unknown>): void;
   warn(message: string, context?: Record<string, unknown>, error?: unknown): void;
@@ -48,11 +50,7 @@ function sanitizeContext(context?: Record<string, unknown>): Record<string, unkn
 
   const cleaned: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(context)) {
-    if (typeof value === 'string') {
-      cleaned[key] = redactMongoCredentialsInText(value);
-    } else {
-      cleaned[key] = value;
-    }
+    cleaned[key] = typeof value === 'string' ? redactMongoCredentialsInText(value) : value;
   }
   return cleaned;
 }
@@ -61,6 +59,13 @@ function sanitizeContext(context?: Record<string, unknown>): Record<string, unkn
 function serializeLogError(error: unknown): StructuredLogError | undefined {
   if (error === undefined) {
     return undefined;
+  }
+
+  if (error instanceof MongoParseError) {
+    return {
+      name: error.name,
+      message: 'Chuỗi kết nối MongoDB không đúng định dạng'
+    };
   }
 
   if (error instanceof Error) {
@@ -99,7 +104,7 @@ function writeEntryToConsole(entry: StructuredLogEntry): void {
 export function createStructuredLogger(
   options: CreateStructuredLoggerOptions = {}
 ): StructuredLogger {
-  const minWeight = LOG_LEVEL_WEIGHT[options.minLevel ?? 'info'];
+  let minWeight = LOG_LEVEL_WEIGHT[options.minLevel ?? 'info'];
   const sink = options.sink ?? writeEntryToConsole;
 
   const emit = (
@@ -132,6 +137,9 @@ export function createStructuredLogger(
   };
 
   return {
+    setMinLevel: (level) => {
+      minWeight = LOG_LEVEL_WEIGHT[level];
+    },
     debug: (message, context) => emit('debug', message, context),
     info: (message, context) => emit('info', message, context),
     warn: (message, context, error) => emit('warn', message, context, error),
@@ -139,14 +147,5 @@ export function createStructuredLogger(
   };
 }
 
-const rawEnvLevel = process.env.LOG_LEVEL?.trim();
-const initialLogLevel: LogLevel =
-  rawEnvLevel === 'debug' ||
-  rawEnvLevel === 'info' ||
-  rawEnvLevel === 'warn' ||
-  rawEnvLevel === 'error'
-    ? rawEnvLevel
-    : 'info';
-
 // Thực thể nhật ký mặc định dùng chung trong tiến trình Main
-export const appLogger = createStructuredLogger({ minLevel: initialLogLevel });
+export const appLogger = createStructuredLogger({ minLevel: 'info' });
