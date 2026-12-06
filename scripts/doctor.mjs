@@ -3,7 +3,15 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const cwd = fileURLToPath(new URL('../', import.meta.url));
-const run = (command, ...args) => spawnSync(command, args, { cwd, encoding: 'utf8', timeout: 5000 });
+// Thực thi lệnh kiểm tra công cụ cục bộ và hỗ trợ tệp shim npm trên Windows
+const run = (command, ...args) => {
+  const options = { cwd, encoding: 'utf8', timeout: 5000 };
+  const direct = spawnSync(command, args, options);
+  if (process.platform === 'win32' && direct.error?.code === 'ENOENT') {
+    return spawnSync('cmd.exe', ['/d', '/s', '/c', command, ...args], options);
+  }
+  return direct;
+};
 
 const nodeReady = Number(process.versions.node.split('.')[0]) >= 22;
 const gitReady = run('git', 'rev-parse', '--is-inside-work-tree').stdout?.trim() === 'true';

@@ -57,11 +57,11 @@ Thiết lập lớp kết nối MongoDB cục bộ theo `MONGODB_URI`, khởi t�
 
 ## 7. Tiêu Chí Nghiệm Thu (Acceptance Criteria)
 
-- [ ] AC-01: Kết nối MongoDB qua `MONGODB_URI`, khởi tạo thành công 6 chỉ mục (`ux_workspaces_root_path`, `idx_workspaces_updated`, `idx_lint_rules_workspace_enabled`, `idx_snapshots_workspace_created`, `ux_snapshot_graphs_snapshot`, `idx_snapshot_graphs_workspace`).
-- [ ] AC-02: Mở thư mục hợp lệ qua `workspace:selectDir` / `workspace:open` tạo hoặc cập nhật bản ghi trong `workspaces`, tự động gán `ignorePatterns` mặc định (`node_modules`, `.git`, `dist`, `build`, `coverage`, `.next`) và nhận diện `tsconfigPath` nếu có `tsconfig.json`.
-- [ ] AC-03: Đường dẫn không tồn tại hoặc không phải thư mục trả về `IpcResult` lỗi với mã `ERR_WORKSPACE_NOT_FOUND` hoặc `ERR_INVALID_PATH`; đường dẫn vượt ngoài `rootPath` trả về `ERR_PATH_TRAVERSAL`.
-- [ ] AC-04: Khi MongoDB không chạy, trả về lỗi có mã `ERR_DB_CONNECTION` kèm thông điệp hướng dẫn kiểm tra `MONGODB_URI` / `docker compose up -d` mà không làm sập ứng dụng.
-- [ ] AC-05: Unit Test bao phủ toàn bộ trường hợp hợp lệ và biên đạt `PASS`.
+- [x] AC-01: Kết nối MongoDB qua `MONGODB_URI`, khởi tạo thành công 6 chỉ mục (`ux_workspaces_root_path`, `idx_workspaces_updated`, `idx_lint_rules_workspace_enabled`, `idx_snapshots_workspace_created`, `ux_snapshot_graphs_snapshot`, `idx_snapshot_graphs_workspace`).
+- [x] AC-02: Mở thư mục hợp lệ qua `workspace:selectDir` / `workspace:open` tạo hoặc cập nhật bản ghi trong `workspaces`, tự động gán `ignorePatterns` mặc định (`node_modules`, `.git`, `dist`, `build`, `coverage`, `.next`) và nhận diện `tsconfigPath` nếu có `tsconfig.json`.
+- [x] AC-03: Đường dẫn không tồn tại hoặc không phải thư mục trả về `IpcResult` lỗi với mã `ERR_WORKSPACE_NOT_FOUND` hoặc `ERR_INVALID_PATH`; đường dẫn vượt ngoài `rootPath` trả về `ERR_PATH_TRAVERSAL`.
+- [x] AC-04: Khi MongoDB không chạy, trả về lỗi có mã `ERR_DB_CONNECTION` kèm thông điệp hướng dẫn kiểm tra `MONGODB_URI` / `docker compose up -d` mà không làm sập ứng dụng.
+- [x] AC-05: Unit Test bao phủ toàn bộ trường hợp hợp lệ và biên đạt `PASS`.
 
 ---
 
@@ -78,6 +78,6 @@ Thiết lập lớp kết nối MongoDB cục bộ theo `MONGODB_URI`, khởi t�
 
 | Hạng mục kiểm tra | Trạng thái (PASS / FAIL / NOT RUN) | Bằng chứng thực thi |
 | :--- | :--- | :--- |
-| Typecheck & Lint | `[Trạng thái]` | `[Lệnh và kết quả thực tế]` |
-| Unit & DB Index Test | `[Trạng thái]` | `[Số test case đạt/trượt]` |
-| Rà soát bảo mật Path Traversal | `[Trạng thái]` | `[Phạm vi đã rà]` |
+| Typecheck & Lint | `PASS` | `npm run typecheck` và `npm run lint` (bao gồm `max-lines-per-function <= 50`, `no-empty`) thoát mã `0` |
+| Unit & DB Index Test | `PASS` | `npm run test:coverage`: `5/5` file, `29/29` test đạt (gồm tích hợp MongoDB cục bộ 4 collections + 6 indexes và toàn bộ ca biên/hồi quy); độ bao phủ `87.12%` Lines/Stmts, `80.72%` Branch, `91.30%` Funcs |
+| Rà soát bảo mật Path Traversal | `PASS` | `security-reviewer` đánh giá 0 `CRITICAL`; toàn bộ 5 `WARNING` đã sửa và xác minh trong `pathSecurity.test.ts`, `workspaceManager.test.ts`, `mongodb.test.ts` |

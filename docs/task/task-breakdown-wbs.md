@@ -18,8 +18,8 @@ Tài liệu phân rã phạm vi **GraphLint (MVP — Cấp 2)** từ Epic xuốn
 | `1.2` | | `DESIGN-02` | Viết Tầm nhìn, Lộ trình, PRD & User Stories tại [prd-template.md](../requirements/prd-template.md) | Architect / Product | Hoàn thành |
 | `1.3` | | `DESIGN-03` | Thiết kế kiến trúc Electron IPC, MongoDB & ADR tại [system-architecture.md](../architecture/system-architecture.md) | Architect | Hoàn thành |
 | `1.4` | | `DESIGN-04` | Thiết kế Wireframe 3 khung IDE, Cytoscape Visual Language & Tokens tại [user-journey-and-wireframes.md](../ui-ux/user-journey-and-wireframes.md) | UI/UX Designer | Hoàn thành |
-| `2.1` | **Hạ Tầng & Lưu Trữ Cục Bộ** | [`TASK-001`](task-001-electron-scaffold.md) | Khởi tạo khung `npm + electron-vite + TypeScript + React + Vitest`, Design Tokens & Application CI | DevOps / Fullstack | Chờ xử lý |
-| `2.2` | | [`TASK-002`](task-002-mongodb-workspace.md) | Kết nối MongoDB (4 collections + 6 indexes) & `WorkspaceManager` (`workspace:*` — `US-001`) | Backend | Chờ xử lý |
+| `2.1` | **Hạ Tầng & Lưu Trữ Cục Bộ** | [`TASK-001`](task-001-electron-scaffold.md) | Khởi tạo khung `npm + electron-vite + TypeScript + React + Vitest`, Design Tokens & Application CI | DevOps / Fullstack | Hoàn thành |
+| `2.2` | | [`TASK-002`](task-002-mongodb-workspace.md) | Kết nối MongoDB (4 collections + 6 indexes) & `WorkspaceManager` (`workspace:*` — `US-001`) | Backend | Hoàn thành (chờ merge PR) |
 | `3.1` | **Lõi Phân Tích AST & Đồ Thị** | [`TASK-003`](task-003-analysis-worker-ast.md) | `AnalysisEngine` Worker Thread (`LanguageParserPort`, `TypeScriptParserAdapter`, `GraphBuilder`, `analysis:progress`, `analysis:drilldown` — `US-002`) | Developer (Core) | Chờ xử lý |
 | `3.2` | | [`TASK-004`](task-004-cycle-impact-engine.md) | `CycleDetector` (Tarjan SCC) & `ImpactAnalyzer` (`maxDepth 1..10`) kèm Unit Test `>= 80%` (`US-003`, `US-004`) | Developer / QA | Chờ xử lý |
 | `4.1` | **Giao Diện IDE & Tính Năng MVP** | [`TASK-005`](task-005-ide-layout-cytoscape-ui.md) | Bố cục 3 khung IDE Dark-first/Light Mode, Cytoscape.js Canvas, `Ctrl+K`, Inspector (`US-001..004`) | Frontend / UI-UX | Chờ xử lý |

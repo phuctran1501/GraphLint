@@ -44,10 +44,10 @@ Quy trình biến yêu cầu thành phiếu giao việc chuẩn hóa và thực 
 #### Bước 3: Lập trình & Viết kiểm thử
 Thực hiện trực tiếp hoặc phân công theo [hồ sơ vai trò dùng chung](../../agents/).
 1. Hiện thực mã nguồn tuân thủ [coding-standards.md](../../../docs/standards/coding-standards.md):
-   - Định kiểu tĩnh nghiêm ngặt, xử lý đầy đủ ngoại lệ và trường hợp biên.
+   - Định kiểu tĩnh nghiêm ngặt, hàm không vượt quá 50 dòng, không để `catch` rỗng nuốt lỗi, tránh Magic Numbers và dùng Structured JSON Logging thay vì log làm lộ thông tin nhạy cảm.
    - Toàn bộ chú thích trong mã nguồn viết hoàn toàn bằng tiếng Việt, **tuyệt đối không dùng dấu ngoặc đơn `()`** và **không dùng icon/emoji**.
-2. Viết hoặc cập nhật Unit / Integration Test bám sát từng mục `Acceptance Criteria` và chiến lược tại [qa-strategy-and-test-plan.md](../../../docs/standards/qa-strategy-and-test-plan.md). Đối với tác vụ sửa lỗi (`fix`), bắt buộc có bài kiểm thử hồi quy tái hiện lỗi đó.
+2. Viết hoặc cập nhật Unit / Integration Test bám sát từng mục `Acceptance Criteria` và chiến lược tại [qa-strategy-and-test-plan.md](../../../docs/standards/qa-strategy-and-test-plan.md): dùng tên test `should_<kết_quả_mong_đợi>_when_<hành_động_hoặc_điều_kiện>`, phân tách AAA và đảm bảo độ bao phủ `>= 80%`. Đối với tác vụ sửa lỗi (`fix`), bắt buộc có bài kiểm thử hồi quy tái hiện lỗi đó.
 3. Nếu dự án đã có index và cần làm mới dữ liệu, dùng `codegraph sync`. Với repo chưa lập chỉ mục, chờ người dùng quyết định khởi tạo CodeGraph.
 
-#### Bước 4: Bàn giao sang cổng kiểm định DoD
-- Không tự tuyên bố hoàn thành ngay sau khi viết xong code. Chuyển tiếp sang quy trình của skill [verify-dod-and-pr](../verify-dod-and-pr/SKILL.md) để chạy kiểm chứng thực tế.
+#### Bước 4: Bàn giao sang cổng kiểm định DoD & Cập nhật hồ sơ tiến độ
+- Không tự tuyên bố hoàn thành ngay sau khi viết xong code. Chuyển tiếp sang quy trình của skill [verify-dod-and-pr](../verify-dod-and-pr/SKILL.md) để chạy kiểm chứng thực tế, rà [security-checklist.md](../../../docs/standards/security-checklist.md) và cập nhật tích `[x]` cùng bằng chứng vào `docs/task/`, `docs/dev-logs/`.

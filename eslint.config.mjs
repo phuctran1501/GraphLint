@@ -22,6 +22,16 @@ export default tseslint.config(
     }
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'max-lines-per-function': [
+        'error',
+        { max: 50, skipBlankLines: true, skipComments: true }
+      ],
+      'no-empty': ['error', { allowEmptyCatch: false }]
+    }
+  },
+  {
     files: ['src/renderer/src/**/*.{ts,tsx}'],
     languageOptions: {
       globals: {
